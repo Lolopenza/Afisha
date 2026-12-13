@@ -16,3 +16,7 @@ spring:
 
 server:
   port: ${APP_PORT:8080}
+
+springdoc:
+  default-flat-param-object: true
+  override-with-generic-response: false

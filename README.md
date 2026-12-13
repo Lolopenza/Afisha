@@ -20,7 +20,11 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Compose поднимет базу, дождётся её готовности и запустит приложение. Схему создают миграции Flyway при старте. API доступно на `http://localhost:1616` (порт задаёт `APP_PORT` в `.env`).
+Compose поднимет базу, дождётся её готовности и запустит приложение и фронт. Схему создают миграции Flyway при старте.
+
+- фронт: `http://localhost:3000` (порт `WEB_PORT` в `.env`), nginx проксирует `/api` на приложение;
+- API: `http://localhost:1616` (порт `APP_PORT`);
+- Swagger UI: `http://localhost:1616/swagger-ui.html`.
 
 Остановить: `Ctrl+C` или `docker compose down`. Удалить вместе с данными: `docker compose down -v`.
 
@@ -43,6 +47,26 @@ docker compose up -d db   # только база, порт DB_PORT из .env
 
 ```bash
 ./mvnw verify
+```
+
+## Swagger и фронт
+
+Swagger UI: `http://localhost:1616/swagger-ui.html`, контракт OpenAPI: `http://localhost:1616/v3/api-docs`.
+
+Фронт (React + Vite) в `frontend/`. В Compose он собирается и раздаётся nginx; для разработки с горячей перезагрузкой нужен Node 20+ и запущенный бэкенд.
+
+```bash
+cd frontend
+npm install
+npm run dev                                       # http://localhost:5173, /api проксируется на localhost:1616
+API_TARGET=http://localhost:8080 npm run dev      # если бэкенд на другом порту
+```
+
+Типы API генерируются из контракта. После изменения API обновить их (бэкенд запущен):
+
+```bash
+npm run api      # openapi.json и src/api/schema.d.ts
+npm run build    # не соберётся, если фронт расходится с новым контрактом
 ```
 
 ## API
