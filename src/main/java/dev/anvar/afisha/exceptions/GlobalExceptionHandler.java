@@ -23,6 +23,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.exc.InputCoercionException;
 import tools.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -132,7 +133,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         String detail = "Malformed JSON request";
         List<Violation> violations = List.of();
 
-        if (ex.getCause() instanceof JacksonException je) {
+        if (ex.getCause() instanceof UnrecognizedPropertyException upe) {
+            String field = upe.getPropertyName();
+            detail = "Unknown field '" + field + "'";
+            violations = List.of(new Violation(field, "UNKNOWN_FIELD", "Field is not allowed"));
+        } else if (ex.getCause() instanceof JacksonException je) {
             String field = extractFieldPath(je);
             Class<?> targetType = resolveTargetType(je);
             String message = resolveTargetTypeMessage(targetType);

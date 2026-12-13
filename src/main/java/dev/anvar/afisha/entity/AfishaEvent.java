@@ -26,7 +26,6 @@ import lombok.Setter;
 @Entity
 @Table(name = "afisha_event")
 @Getter
-@Setter
 @NoArgsConstructor
 public class AfishaEvent {
 
@@ -94,5 +93,41 @@ public class AfishaEvent {
             throw EventConflictException.invalidStatusTransition(this.id, this.status, target);
         }
         this.status = target;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setCategory(EventCategory category) {
+        this.category = category;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public void setVenueName(String venueName) {
+        this.venueName = venueName;
+    }
+
+    public void setStartsAt(Instant startsAt) {
+        this.startsAt = startsAt;
+    }
+
+    public void setDurationMinutes(Short durationMinutes) {
+        this.durationMinutes = durationMinutes;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
+
+    public void setCapacity(Integer capacity) {
+        this.capacity = capacity;
     }
 }

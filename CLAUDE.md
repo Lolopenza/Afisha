@@ -25,9 +25,9 @@
 ## Состояние на 2026-12-12
 - Проект из start.spring.io: Spring Boot 4.2.0, Java 21, Maven, пакет `dev.anvar.afisha`.
 - Зависимости: Web, Validation, Data JPA, Flyway, PostgreSQL, Lombok, Testcontainers.
-- Этап 1: шаги 1–8 готовы, дальше шаг 9 (Dockerfile и CI). Прогресс — в чеклисте «Порядок работы» в ТЗ.
+- Этап 1: шаги 1–10 готовы, дальше шаг 11 (тесты пишет Claude) и приёмка. Прогресс — в чеклисте «Порядок работы» в ТЗ.
 - Postgres в `compose.yml`, настройки в `.env` (пример в `.env.example`). Решения в `DECISIONS.md`.
-- Тестов пока нет, кроме сгенерированного `contextLoads`. Коммитов нет.
+- Тесты: `EventRulesTest` (пишет Claude), по одному на строку «Проверок по правилам» плюс гонка из приёмки. Репозиторий на GitHub (`Lolopenza/Afisha`), CI на GitHub Actions зелёный.
 - Параллельно дописываю разминку `/home/anvar/Programming/Projects/BookShelf/BookShelf`, начать лучше с неё.
 
 ## Предпочтения

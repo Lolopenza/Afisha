@@ -45,6 +45,7 @@ public record UpdateEventRequest(
 
     public UpdateEventRequest {
         title = trim(title);
+        description = trim(description);
         city = trim(city);
         venueName = trim(venueName);
     }

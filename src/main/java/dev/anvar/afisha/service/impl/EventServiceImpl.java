@@ -70,10 +70,10 @@ public class EventServiceImpl implements EventService {
 
         validateEditableFields(id, event.getStatus(), request);
 
-        applyIfPresent(request.title(), v -> event.setTitle(v.trim()));
-        applyIfPresent(request.description(), v -> event.setDescription(v.trim().isEmpty() ? null : v.trim()));
+        applyIfPresent(request.title(), event::setTitle);
+        applyIfPresent(request.description(), v -> event.setDescription(v.isEmpty() ? null : v));
         applyIfPresent(request.category(), event::setCategory);
-        applyIfPresent(request.city(), v -> event.setCity(v.trim()));
+        applyIfPresent(request.city(), event::setCity);
         applyIfPresent(request.venueName(), event::setVenueName);
         applyIfPresent(request.startsAt(), event::setStartsAt);
         applyIfPresent(request.durationMinutes(), v -> event.setDurationMinutes(v.shortValue()));

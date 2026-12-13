@@ -44,6 +44,7 @@ public record CreateEventRequest(
 ) {
     public CreateEventRequest {
         title = trim(title);
+        description = trim(description);
         city = trim(city);
         venueName = trim(venueName);
     }
@@ -55,7 +56,7 @@ public record CreateEventRequest(
     public AfishaEvent toEntity(){
         AfishaEvent event = new AfishaEvent();
         event.setTitle(title);
-        event.setDescription(description);
+        event.setDescription(description == null || description.isEmpty() ? null : description);
         event.setCategory(category);
         event.setCity(city);
         event.setVenueName(venueName);
