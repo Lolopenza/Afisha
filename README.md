@@ -43,6 +43,28 @@ docker compose up -d db   # только база, порт DB_PORT из .env
 ./mvnw spring-boot:test-run
 ```
 
+### Профиль `dev`: SQL в логе
+
+В профиле `dev` в лог пишутся SQL-запросы Hibernate с параметрами. Без профиля SQL в логе нет. Настройки — в `src/main/resources/application-dev.yml`.
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev        # со своей базой
+./mvnw spring-boot:test-run -Dspring-boot.run.profiles=dev   # на Testcontainers
+```
+
+В IntelliJ IDEA: Run Configuration → Active profiles → `dev`.
+
+В Docker — разовым контейнером вместо обычного `app`, лог идёт в терминал:
+
+```bash
+docker compose build app
+docker compose stop app
+docker compose run --rm --service-ports -e SPRING_PROFILES_ACTIVE=dev app
+docker compose start app    # вернуть обычный режим после Ctrl+C
+```
+
+Профиль только для разработки: в проде, CI и `.env.example` его не включать.
+
 Тесты (их же запускает CI на каждый push):
 
 ```bash

@@ -42,7 +42,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public EventResponse getEvent(UUID id){
         AfishaEvent event = eventRepository.findById(id)
                 .orElseThrow(() -> new EventNotFoundException(id));
@@ -50,7 +50,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public PageResponse<EventResponse> getEventPage(EventFilter filter, Pageable pageable){
         Page<EventResponse> page = eventRepository
                 .findAll(EventSpecification.withFilter(filter), pageable)

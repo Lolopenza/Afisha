@@ -22,6 +22,7 @@
 - `/home/anvar/ObsVault/obsidian-notes/Afisha/Дорожная карта Афиша.md` — 14 релизов
 - `/home/anvar/ObsVault/obsidian-notes/Afisha/Этап 1 Каталог событий ТЗ.md` — этап 1, закрыт
 - `/home/anvar/ObsVault/obsidian-notes/Afisha/Этап 2 Залы и места ТЗ.md` — текущий этап
+- `/home/anvar/ObsVault/obsidian-notes/Afisha/Модель предметной области Афиша.md` — концептуальная модель всех этапов (аналитика; физическая ERD — моя, `docs/erd.md`)
 
 ТЗ следующего этапа пишется только после приёмки текущего: сначала боль, потом технология, без дизайна решения.
 
