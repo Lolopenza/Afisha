@@ -1,24 +1,29 @@
-import type { Problem } from './client';
-
+import type { Problem } from "./client";
 export interface UiError {
   message: string;
   errorCode?: string;
   fields: Record<string, string>;
 }
-
-// Превращает ответ об ошибке (RFC 9457) в текст и ошибки по полям формы
-export function toUiError(error: unknown, status?: number): UiError {
-  if (error && typeof error === 'object' && ('errorCode' in error || 'detail' in error)) {
-    const problem = error as Problem;
-    const fields: Record<string, string> = {};
-    for (const v of problem.violations ?? []) {
-      if (v.field) fields[v.field] = v.message ?? v.code ?? 'Invalid value';
-    }
-    return {
-      message: problem.detail ?? problem.title ?? `HTTP ${problem.status ?? status}`,
-      errorCode: problem.errorCode,
-      fields,
-    };
-  }
-  return { message: status ? `HTTP ${status}` : 'Сервер недоступен', fields: {} };
+export function toUiError(error: unknown, status = 0): UiError {
+  const messages: Record<number, string> = {
+    400: "Проверьте введённые данные",
+    401: "Войдите в аккаунт",
+    403: "Недостаточно прав",
+    404: "Событие не найдено",
+    409: "Состояние изменилось. Обновите страницу",
+    422: "Проверьте поля формы",
+    429: "Слишком много запросов. Попробуйте позже",
+  };
+  const p = error as Problem | undefined;
+  const fields: Record<string, string> = {};
+  if (Array.isArray(p?.violations))
+    for (const v of p.violations)
+      if (v?.field) fields[v.field] = "Проверьте значение";
+  return {
+    message:
+      messages[status] ??
+      (status ? "Сервис временно недоступен" : "Нет связи с сервером"),
+    fields,
+    errorCode: p?.errorCode,
+  };
 }

@@ -34,7 +34,7 @@ export function Filters({ fieldErrors, onApply }: Props) {
     <form className="filters" onSubmit={submit}>
       <label>
         Город
-        <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Казань" />
+        <input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Алматы" />
       </label>
       <label>
         Категория

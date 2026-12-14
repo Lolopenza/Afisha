@@ -11,7 +11,7 @@ export type EventCategory = NonNullable<EventResponse['category']>;
 export type EventStatus = NonNullable<EventResponse['status']>;
 export type EventQuery = NonNullable<paths['/api/events']['get']['parameters']['query']>;
 
-export const api = createClient<paths>({ baseUrl: '' });
+export const api = createClient<paths>({ baseUrl: import.meta.env.VITE_API_BASE ?? '' });
 
 export const CATEGORIES: EventCategory[] = ['CONCERT', 'THEATRE', 'SPORT', 'LECTURE'];
 export const STATUSES: EventStatus[] = ['DRAFT', 'PUBLISHED', 'CANCELLED'];

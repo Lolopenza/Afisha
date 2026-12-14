@@ -25,7 +25,7 @@ export function formatDateTime(iso?: string): string {
 export function formatPrice(price?: number): string {
   if (price === undefined || price === null) return 'цена не указана';
   if (price === 0) return 'бесплатно';
-  return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(price);
+  return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'KZT' }).format(price);
 }
 
 // <input type="datetime-local"> ↔ ISO-момент

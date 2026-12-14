@@ -114,7 +114,7 @@ export function EventForm({ event, error, saving, onCreate, onUpdate, onClose }:
         <label>Длительность, мин{fieldError('durationMinutes')}
           <input type="number" value={values.durationMinutes} onChange={set('durationMinutes')} disabled={locked('durationMinutes')} />
         </label>
-        <label>Цена, ₽{fieldError('price')}
+        <label>Цена, ₸{fieldError('price')}
           <input type="number" step="0.01" value={values.price} onChange={set('price')} disabled={locked('price')} />
         </label>
         <label>Мест{fieldError('capacity')}
