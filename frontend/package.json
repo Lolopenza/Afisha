@@ -12,7 +12,8 @@
     "api": "npm run api:fetch && npm run api:types",
     "lint": "eslint src",
     "test": "vitest run src",
-    "e2e": "node check.mjs"
+    "e2e": "node check.mjs",
+    "api:check": "node scripts/check-openapi.mjs && npm run api:types -- --check"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.2",
