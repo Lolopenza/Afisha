@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-# Режим демо запекается в сборку: off — только API, auto — демо при пустой базе, on — только демо
+# Режим демо запекается в сборку: off — только API, manual — демо по /?source=demo, on — демо по умолчанию
 ARG VITE_DEMO=off
 ENV VITE_DEMO=$VITE_DEMO
 RUN npm run build
