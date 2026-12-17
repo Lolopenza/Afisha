@@ -19,9 +19,9 @@ import {
   PartyPopper,
 } from "lucide-react";
 import { Art, Context, Modal } from "./ui";
-import { categories, cats, cities, filter, type Item } from "./model";
+import { cats, filter, type Item } from "./model";
 export function SearchBox({ items }: { items: Item[] }) {
-  const { params, go } = useContext(Context);
+  const { params, go, demo } = useContext(Context);
   const [value, set] = useState(params.q || "");
   const [query, debounce] = useState("");
   const [focus, show] = useState(false);
@@ -50,7 +50,9 @@ export function SearchBox({ items }: { items: Item[] }) {
         type="search"
         aria-label="Поиск"
         value={value}
-        placeholder="События, артисты и площадки"
+        placeholder={
+          demo ? "События, артисты и площадки" : "События и площадки"
+        }
         onFocus={() => show(true)}
         onChange={(e) => {
           set(e.target.value);
@@ -94,7 +96,7 @@ const icons = [
   PartyPopper,
 ];
 export function Header({ items }: { items: Item[] }) {
-  const { params, go, open, demo } = useContext(Context);
+  const { params, go, open, demo, options, loadOptions } = useContext(Context);
   const city = (
     <button className="city" onClick={() => open("Город")}>
       <MapPin />
@@ -106,18 +108,10 @@ export function Header({ items }: { items: Item[] }) {
     <header>
       <div className="top">
         <button className="logo" onClick={() => go({}, true)}>
-          <svg viewBox="0 0 40 40" fill="currentColor">
-            <path d="M2 15Q2 11 6 10L30 3Q34 2 35 6L37 13C31 15 33 22 39 21L40 26Q41 30 37 31L11 38Q7 39 6 35L4 29C10 27 8 20 2 21Z" />
-            <path
-              d="M23 7L30 33"
-              stroke="white"
-              strokeWidth="2.5"
-              strokeDasharray="4 3"
-            />
-          </svg>
-          Afisha
+          <img alt="" src="/icon.svg" />
+          afisha
         </button>
-        {city}
+        {(options.cities.length > 0 || params.city || loadOptions) && city}
         <div className="desktop grow">
           <SearchBox key={params.q} items={items} />
         </div>
@@ -133,14 +127,18 @@ export function Header({ items }: { items: Item[] }) {
         >
           <Heart />
         </button>
-        <button className="desktop" onClick={() => open("Мои билеты")}>
-          <Ticket />
-          Мои билеты
-        </button>
-        <button className="soft desktop" onClick={() => open("Вход")}>
-          <UserRound />
-          Войти
-        </button>
+        {demo && (
+          <>
+            <button className="desktop" onClick={() => open("Мои билеты")}>
+              <Ticket />
+              Мои билеты
+            </button>
+            <button className="soft desktop" onClick={() => open("Вход")}>
+              <UserRound />
+              Войти
+            </button>
+          </>
+        )}
         <button
           className="mobile"
           aria-label="Найти"
@@ -149,36 +147,39 @@ export function Header({ items }: { items: Item[] }) {
           <Search />
         </button>
       </div>
-      <nav>
-        {categories(demo)
-          .filter((c) => cats.indexOf(c) < 8)
-          .map((c) => {
-            const i = cats.indexOf(c),
-              Icon = icons[i];
-            return (
-              <button
-                key={c}
-                className={(params.cat || cats[0]) === c ? "active" : ""}
-                onClick={() => go(i ? { cat: c } : {}, true)}
-              >
-                <Icon />
-                {c}
-              </button>
-            );
-          })}
-        <button
-          onClick={() => open("Ещё")}
-          className={cats.indexOf(params.cat) >= 8 ? "active" : ""}
-        >
-          Ещё
-          <ChevronDown />
-        </button>
-        {demo && (
-          <button className="demo" onClick={() => open("Деморежим")}>
-            Демо
-          </button>
-        )}
-      </nav>
+      {options.categories.length > 1 && (
+        <>
+          <nav>
+            {options.categories
+              .filter((c) => cats.indexOf(c) < 8)
+              .map((c) => {
+                const i = cats.indexOf(c),
+                  Icon = icons[i];
+                return (
+                  <button
+                    key={c}
+                    className={(params.cat || cats[0]) === c ? "active" : ""}
+                    onClick={() => go(i ? { cat: c } : {}, true)}
+                  >
+                    <Icon />
+                    {c}
+                  </button>
+                );
+              })}
+            {options.categories.some((c) => cats.indexOf(c) >= 8) && (
+              <>
+                <button
+                  onClick={() => open("Ещё")}
+                  className={cats.indexOf(params.cat) >= 8 ? "active" : ""}
+                >
+                  Ещё
+                  <ChevronDown />
+                </button>
+              </>
+            )}{" "}
+          </nav>
+        </>
+      )}
       <div className="bottom">
         <button onClick={() => go({}, true)}>
           <House />
@@ -192,25 +193,27 @@ export function Header({ items }: { items: Item[] }) {
           <Heart />
           Избранное
         </button>
-        <button onClick={() => open("Мои билеты")}>
-          <Ticket />
-          Билеты
-        </button>
-        <button onClick={() => open("Вход")}>
-          <UserRound />
-          Профиль
-        </button>
+        {demo && (
+          <>
+            <button onClick={() => open("Мои билеты")}>
+              <Ticket />
+              Билеты
+            </button>
+            <button onClick={() => open("Вход")}>
+              <UserRound />
+              Профиль
+            </button>
+          </>
+        )}{" "}
       </div>
     </header>
   );
 }
 export function Menu({ name, items }: { name: string; items: Item[] }) {
-  const { go, open, demo, params } = useContext(Context);
+  const { go, open, options, loadOptions } = useContext(Context);
   const copy: Record<string, string> = {
     Вход: "Вход и регистрация пока недоступны. Избранное хранится в этом браузере.",
     "Мои билеты": "Для просмотра билетов нужен аккаунт. Вход пока недоступен.",
-    Деморежим:
-      "События, цены и расписание приведены для примера. Оплата и выпуск билетов отключены.",
     Помощь:
       "Выберите город и дату, откройте событие или сохраните его сердечком. Онлайн-продажи пока недоступны.",
     Организаторам: "Публикация событий через личный кабинет пока недоступна.",
@@ -226,7 +229,7 @@ export function Menu({ name, items }: { name: string; items: Item[] }) {
       ) : name === "Город" ? (
         <>
           <div className="choices">
-            {[...cities, "Весь Казахстан"].map((c) => (
+            {[...options.cities, "Весь Казахстан"].map((c) => (
               <button
                 key={c}
                 onClick={() =>
@@ -237,28 +240,15 @@ export function Menu({ name, items }: { name: string; items: Item[] }) {
               </button>
             ))}
           </div>
-          {!demo && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                go(
-                  {
-                    city: String(
-                      new FormData(e.currentTarget).get("city"),
-                    ).trim(),
-                  },
-                  true,
-                );
-              }}
-            >
-              <input name="city" required placeholder="Другой город" />
-              <button className="soft">Выбрать</button>
-            </form>
+          {loadOptions && (
+            <button className="soft" onClick={loadOptions}>
+              Загрузить ещё события
+            </button>
           )}
         </>
       ) : name === "Ещё" ? (
         <div className="choices">
-          {categories(demo)
+          {options.categories
             .filter((c) => cats.indexOf(c) >= 8)
             .map((cat) => (
               <button key={cat} onClick={() => go({ cat }, true)}>
@@ -284,14 +274,6 @@ export function Menu({ name, items }: { name: string; items: Item[] }) {
       ) : (
         <>
           <p>{copy[name] || "Информация пока не опубликована."}</p>
-          {name === "Деморежим" && (
-            <button
-              className="soft"
-              onClick={() => go({ source: "api", city: params.city }, true)}
-            >
-              Перейти к реальным событиям
-            </button>
-          )}
         </>
       )}
     </Modal>

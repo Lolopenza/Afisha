@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { filter, serverFilters, day } from "./model";
+import { directory, filter, serverFilters, day } from "./model";
 import { demo } from "./demo";
 import { toUiError } from "../api/problem";
 it("различает границы дня в Алматы", () =>
@@ -18,3 +18,25 @@ it("скрывает детали сервера", () =>
   expect(toUiError({ detail: "internal" }, 500).message).not.toContain(
     "internal",
   ));
+it("не подставляет города и категории при пустой выдаче", () => {
+  expect(directory([], "")).toEqual({
+    cities: [],
+    categories: ["Все события"],
+    venues: [],
+  });
+});
+it("оставляет города доступными и ограничивает категории выбранным городом", () => {
+  const result = directory(
+    [
+      { id: "a", city: "Тараз", cat: 5, venueName: "Стадион" },
+      { id: "b", city: "Тараз", cat: 5 },
+      { id: "c", city: "Семей", cat: 3 },
+    ],
+    "Тараз",
+  );
+  expect(result).toEqual({
+    cities: ["Тараз", "Семей"],
+    categories: ["Все события", "Спорт"],
+    venues: ["Стадион"],
+  });
+});

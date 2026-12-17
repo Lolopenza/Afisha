@@ -9,7 +9,14 @@ import { Context, type Nav } from "./ui";
 import { Header, Menu } from "./Header";
 import { Catalog, Filters } from "./Catalog";
 import { Event } from "./Event";
-import { list, detail, mode, serverFilters, type Params } from "./model";
+import {
+  directory,
+  list,
+  detail,
+  mode,
+  serverFilters,
+  type Params,
+} from "./model";
 import "@fontsource-variable/onest";
 import "./shop.css";
 const client = new QueryClient({
@@ -25,6 +32,17 @@ export function Shop() {
   );
 }
 const read = () => Object.fromEntries(new URLSearchParams(location.search));
+function useEvents(params: Params, enabled: boolean) {
+  const query = serverFilters(params);
+  return useInfiniteQuery({
+    queryKey: ["events", query],
+    queryFn: ({ signal, pageParam }) =>
+      list({ ...query, page: pageParam }, signal),
+    enabled,
+    initialPageParam: 0,
+    getNextPageParam: (last, _, n) => (last.more ? n + 1 : undefined),
+  });
+}
 function Store() {
   const [p, set] = useState<Params>(read);
   const [menu, open] = useState("");
@@ -36,16 +54,9 @@ function Store() {
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, []);
-  const auto = mode === "auto" && p.source !== "api";
-  const probe = useQuery({
-    queryKey: ["published"],
-    queryFn: ({ signal }) => list({ size: 1 }, signal),
-    enabled: auto,
-  });
   const demo =
-    p.source !== "api" &&
-    (mode === "on" || (auto && probe.data?.items.length === 0));
-  const pending = auto && probe.isPending;
+    mode !== "off" &&
+    (p.source === "demo" || (mode === "on" && p.source !== "api"));
   const params = { ...p, city: p.city ?? (demo ? "Алматы" : "") };
   const go: Nav = (changes, reset = false) => {
     const next: Params = {
@@ -86,16 +97,9 @@ function Store() {
     queryFn: async () => (await import("./demo")).demo,
     enabled: demo,
   });
-  const query = serverFilters(p);
-  const real = !demo && !pending && !(auto && probe.error);
-  const live = useInfiniteQuery({
-    queryKey: ["events", query],
-    queryFn: ({ signal, pageParam }) =>
-      list({ ...query, page: pageParam }, signal),
-    enabled: real,
-    initialPageParam: 0,
-    getNextPageParam: (last, _, n) => (last.more ? n + 1 : undefined),
-  });
+  const real = !demo;
+  const live = useEvents(p, real);
+  const unfiltered = useEvents({}, real);
   const single = useQuery({
     queryKey: ["event", p.event],
     queryFn: ({ signal }) => detail(p.event, signal),
@@ -114,22 +118,51 @@ function Store() {
     ? all.filter((e) => !params.city || e.city === params.city)
     : all;
   const current = demo ? all.find((e) => e.id === p.event) : single.data;
-  const state =
-    auto && !probe.data
-      ? probe
-      : demo
-        ? samples
-        : p.event
-          ? single
-          : p.view === "fav"
-            ? favorites
-            : live;
+  const base = demo
+    ? all
+    : (unfiltered.data?.pages.flatMap((page) => page.items) ?? []);
+  const options = directory(
+    base === all ? all : base.concat(items),
+    params.city,
+  );
+  const loadOptions =
+    real && unfiltered.hasNextPage
+      ? () => {
+          if (!unfiltered.isFetching) void unfiltered.fetchNextPage();
+        }
+      : undefined;
+  const state = demo
+    ? samples
+    : p.event
+      ? single
+      : p.view === "fav"
+        ? favorites
+        : live;
   useEffect(() => {
     document.title =
       (current?.title || p.cat || "События Казахстана") + " — Afisha";
   }, [current, p.cat]);
   return (
-    <Context.Provider value={{ params, go, demo, open, fav, toggle }}>
+    <Context.Provider
+      value={{ params, go, demo, open, fav, toggle, options, loadOptions }}
+    >
+      {mode !== "off" && (
+        <div className="source">
+          <span>
+            {demo ? "Демоданные · Покупка отключена" : "События из API"}
+          </span>
+          <button
+            onClick={() =>
+              go(
+                { source: demo ? "api" : "demo", city: demo ? "" : "Алматы" },
+                true,
+              )
+            }
+          >
+            {demo ? "Открыть каталог API" : "Открыть демо"} ↗
+          </button>
+        </div>
+      )}
       <div className="wrap">
         <Header items={items} />
         <main>
@@ -165,23 +198,23 @@ function Store() {
           )}
         </main>
         <footer>
-          {[
-            "О компании",
-            "Организаторам",
-            "Помощь",
-            "Возврат билетов",
-            "Контакты",
-            "Социальные сети",
-            "Политика конфиденциальности",
-            "Пользовательское соглашение",
-          ].map((s) => (
+          {(demo
+            ? [
+                "О компании",
+                "Организаторам",
+                "Помощь",
+                "Возврат билетов",
+                "Контакты",
+                "Социальные сети",
+                "Политика конфиденциальности",
+                "Пользовательское соглашение",
+              ]
+            : ["Помощь"]
+          ).map((s) => (
             <button key={s} onClick={() => open(s)}>
               {s}
             </button>
           ))}
-          {!demo && mode !== "off" && (
-            <button onClick={() => go({ source: "" }, true)}>Деморежим</button>
-          )}
         </footer>
       </div>
       {menu === "Фильтры" ? (

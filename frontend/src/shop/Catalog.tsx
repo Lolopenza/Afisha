@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { CalendarDays, SlidersHorizontal, ChevronDown, X } from "lucide-react";
 import { Context, Hero, Section, Modal, Cards } from "./ui";
-import { cats, categories, day, filter, type Item, type Params } from "./model";
+import { cats, day, filter, type Item, type Params } from "./model";
 const labels: Params = {
   q: "Поиск",
   from: "С",
@@ -16,10 +16,12 @@ const labels: Params = {
   sort: "Сортировка",
 };
 export function Filters({ items }: { items: Item[] }) {
-  const { params: p, go, demo, open } = useContext(Context);
+  const { params: p, go, demo, open, options: directory } = useContext(Context);
   const options: Record<string, (string | undefined)[]> = {
-    cat: categories(demo).slice(1),
-    venue: items.map((e) => e.venueName),
+    ...(directory.categories.length > 1
+      ? { cat: directory.categories.slice(1) }
+      : {}),
+    ...(directory.venues.length ? { venue: directory.venues } : {}),
   };
   if (demo) {
     options.genre = items.map((e) => e.genre);
@@ -128,8 +130,23 @@ export function Catalog({
   more: boolean;
   load: () => void;
 }) {
-  const { params: p, go, demo, open } = useContext(Context);
+  const { params: p, go, demo } = useContext(Context);
   const out = filter(items, p);
+  if (
+    !demo &&
+    !items.length &&
+    !more &&
+    !p.view &&
+    !p.city &&
+    !p.cat &&
+    !Object.keys(labels).some((k) => p[k])
+  )
+    return (
+      <div className="empty">
+        <h2>Пока нет опубликованных событий</h2>
+        <p>Здесь появятся мероприятия после публикации.</p>
+      </div>
+    );
   const tags = Object.keys(labels).filter((k) => p[k]);
   const home = demo && !p.view && !p.cat && !tags.length && out.length > 0;
   const featured = [30, 0, 4, 2, 6]
@@ -255,14 +272,14 @@ export function Catalog({
               onClick={() =>
                 p.view === "fav" || tags.length || p.cat
                   ? go({}, true)
-                  : open("Город")
+                  : go({ city: "" }, true)
               }
             >
               {p.view === "fav"
                 ? "На главную"
                 : tags.length || p.cat
                   ? "Сбросить фильтры"
-                  : "Выбрать город"}
+                  : "Все города"}
             </button>
           </div>
         )}

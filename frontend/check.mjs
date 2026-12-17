@@ -12,7 +12,7 @@ let b = await chromium.launch({
       : undefined),
 });
 mkdirSync("screenshots", { recursive: true });
-process.env.VITE_DEMO = "on";
+process.env.VITE_DEMO = "manual";
 import { createServer } from "vite";
 const server = await createServer({ server: { port: 5182, strictPort: true } });
 await server.listen();
@@ -20,7 +20,7 @@ const p = await b.newPage();
 p.setDefaultTimeout(4000);
 p.on("pageerror", console.error);
 try {
-  await p.goto("http://localhost:5182");
+  await p.goto("http://localhost:5182/?source=demo");
   await p.waitForSelector(".hero");
   for (const width of [1440, 390, 360, 430, 768, 1024, 1280, 1920]) {
     await p.setViewportSize({ width, height: width > 700 ? 950 : 844 });
@@ -84,7 +84,7 @@ try {
   await p.route("**/api/events?*", (r) =>
     r.fulfill({ status: 500, json: { detail: "hidden" } }),
   );
-  await p.goto("http://localhost:5182/?source=api");
+  await p.goto("http://localhost:5182/");
   await p.getByText("Сервис временно недоступен").waitFor();
   await p.unrouteAll();
   await click("Повторить");
@@ -99,6 +99,13 @@ try {
       .innerText()
       .then((v) => v.slice(0, 100)),
   );
+  assert.equal(await p.locator(".hero").count(), 0);
+  await p.locator(".source button").click();
+  await p.locator(".hero").waitFor();
+  await p.locator(".source button").click();
+  await p.getByText("События из API").waitFor();
+  assert.equal(await p.locator(".hero").count(), 0);
+  await p.screenshot({ path: "screenshots/api.jpg" });
 } finally {
   await b.close();
   await server.close();

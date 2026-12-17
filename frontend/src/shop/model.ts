@@ -6,7 +6,7 @@ import {
   type EventQuery,
 } from "../api/client";
 import { toUiError } from "../api/problem";
-export const cities = ["Алматы", "Астана", "Шымкент", "Караганда", "Актобе"];
+
 export const cats = [
   "Все события",
   "Концерты",
@@ -48,9 +48,23 @@ export const money = (v?: number) =>
       : "Бесплатно";
 export const price = (v?: number) => (v ? "от " : "") + money(v);
 export const mode =
-  import.meta.env.VITE_DEMO ?? (import.meta.env.DEV ? "auto" : "off");
-export const categories = (demo: boolean) =>
-  cats.filter((_, i) => demo || !i || Object.values(codes).includes(i));
+  import.meta.env.VITE_DEMO ?? (import.meta.env.DEV ? "manual" : "off");
+export function directory(items: Item[], city: string) {
+  const cities = new Set<string>(),
+    available = new Set<number>(),
+    venues = new Set<string>();
+  for (const event of items) {
+    if (event.city?.trim()) cities.add(event.city);
+    if (city && event.city !== city) continue;
+    if (event.cat) available.add(event.cat);
+    if (event.venueName?.trim()) venues.add(event.venueName);
+  }
+  return {
+    cities: [...cities],
+    categories: cats.filter((_, i) => !i || available.has(i)),
+    venues: [...venues],
+  };
+}
 function item(e: EventResponse): Item {
   return { ...e, id: e.id!, cat: e.category ? codes[e.category] : 0 };
 }
